@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oralo · Mountain weather</title>
+<meta name="description" content="Oralo shows the forecast at every point of your mountain route, for the time you'll be there, with a clear GO / CAUTION / NO-GO and the latest time to turn around.">
+<meta property="og:title" content="Oralo · The forecast where you'll be, when you'll be there">
+<meta property="og:description" content="Weather along your route, at your time. GO / CAUTION / NO-GO, best start and turnaround time. Free beta, for mountains anywhere.">
+<meta property="og:image" content="https://oralo.eu/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://oralo.eu/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://oralo.eu/img/og.png">
+<meta name="theme-color" content="#0e1216">
+<link rel="canonical" href="https://oralo.eu/">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts are self-hosted (no requests to Google). Inter & Inter Tight, SIL OFL 1.1, see fonts/OFL.txt */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-greek.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-greek.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+/* VOICE  calm, exact, outdoors: a mountain hut's route card at night
+   IDEA   the page reads like the app's route card: times down the side, a profile, a verdict
+   PICTURE a full-width elevation profile of Olympus, coloured GO/CAUTION by the hour you'd be there
+   COLOUR night slate ground, snow-white ink, orange accent, green GO, amber CAUTION, red NO-GO
+   TYPE   Inter Tight 800 for verdicts and titles, Inter for text */
+:root{color-scheme:dark;--bg:#0e1216;--panel:#161b21;--line:#252c34;--ink:#f2f4f5;--muted:#9aa4ad;--accent:#ff8a4c;--go:#3ecf8e;--cau:#ffbe3d;--nogo:#ff5a5f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
+html[data-lang=en] .el,html[data-lang=el] .en{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;min-height:48px;padding:10px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--panel)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#1a0f08}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.muted{color:var(--muted)}
+::selection{background:var(--accent);color:#1a0f08}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.motion .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease-out,transform .7s ease-out;transition-delay:var(--d,0s)}
+.motion .reveal.in{opacity:1;transform:none}
+.btn{transition:box-shadow .25s,background .2s,border-color .2s}
+.btn:not(.main):hover{border-color:#3a444f}
+.btn.main:hover{box-shadow:0 10px 28px -12px rgba(255,138,76,.7)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:rgba(14,18,22,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:box-shadow .3s}
+.nav.scrolled{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.nav nav a{transition:color .2s}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px/1 "Inter Tight",sans-serif;text-decoration:none;letter-spacing:-.02em}
+.nav nav{margin-left:auto;display:flex;gap:22px;align-items:center}
+.nav nav a{text-decoration:none;color:var(--muted);font-weight:500;font-size:15px}
+.nav nav a:hover,.nav nav a.active{color:var(--ink)}
+.links{display:flex;gap:22px;align-items:center}
+.links a{position:relative;padding-block:6px}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.links a:hover::after,.links a.active::after{transform:scaleX(1)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted);transition:background .25s,color .25s}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.menu-btn{all:unset;display:none;cursor:pointer;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);place-items:center}
+.menu-btn i{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .3s,opacity .3s}
+.menu-btn i+i{margin-top:4px}
+.menu-btn span{display:grid;gap:0}
+.nav.open .menu-btn i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.nav.open .menu-btn i:nth-child(2){opacity:0}
+.nav.open .menu-btn i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+@media(max-width:720px){
+  .menu-btn{display:grid}
+  .links{position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px max(5vw,16px) 16px;background:rgba(14,18,22,.97);border-bottom:1px solid var(--line);opacity:0;transform:translateY(-8px);visibility:hidden;transition:opacity .25s,transform .25s,visibility 0s .25s}
+  .nav.open .links{opacity:1;transform:none;visibility:visible;transition:opacity .25s,transform .25s}
+  .links a{padding:14px 0;font-size:17px;border-bottom:1px solid var(--line)}
+  .links a::after{display:none}
+}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Oralo">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#161b21"/><path d="M5 9 L12 9 L19 19 L27 23" stroke="#ff8a4c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Oralo
+  </a>
+  <nav>
+    <div class="links" id="navLinks">
+      <a href="#how"><span class="en">How it works</span><span class="el">Πώς δουλεύει</span></a>
+      <a href="#guides"><span class="en">For guides</span><span class="el">Για οδηγούς</span></a>
+      <a href="#faq"><span class="en">FAQ</span><span class="el">Ερωτήσεις</span></a>
+      <a href="#beta"><span class="en">Beta</span><span class="el">Δοκιμή</span></a>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">EN</button>
+      <button type="button" data-set="el" aria-pressed="false">ΕΛ</button>
+    </div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span><i></i><i></i><i></i></span></button>
+  </nav>
+</div></header>
+
+<style>
+.hero{position:relative;isolation:isolate;padding-block:clamp(36px,6vw,80px) clamp(24px,4vw,56px)}
+.sky{position:absolute;inset:-64px 0 0;z-index:-1;overflow:hidden;pointer-events:none}
+.sky .sun{position:absolute;right:8%;top:18%;width:min(640px,80vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,138,76,.22),rgba(255,138,76,.06) 45%,transparent 70%);}
+.sky .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.sky svg{position:absolute;left:0;bottom:0;width:100%;height:min(46%,300px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,5.6vw,60px);font-weight:800;animation:rise .9s .1s cubic-bezier(.2,.7,.2,1) both}
+.hero h1 em{font-style:normal;color:var(--accent);background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 3px no-repeat;padding-bottom:.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:34em;margin:20px 0 28px;animation:rise .9s .3s cubic-bezier(.2,.7,.2,1) both}
+.hero .ctas{animation:rise .9s .45s cubic-bezier(.2,.7,.2,1) both}
+.hero .note{animation:rise .9s .6s cubic-bezier(.2,.7,.2,1) both}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;margin-bottom:22px;border:1px solid var(--line);border-radius:999px;background:rgba(22,27,33,.7);font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;animation:rise .9s 0s cubic-bezier(.2,.7,.2,1) both;transition:border-color .3s,color .3s}
+.chip:hover{border-color:#3a444f;color:var(--ink)}
+.chip .live{width:8px;height:8px;border-radius:50%;background:var(--go);box-shadow:0 0 0 4px rgba(62,207,142,.15)}
+.chip b{color:var(--ink);font-weight:600}
+.chip .arr{transition:transform .3s}
+.chip:hover .arr{transform:translateX(3px)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:14px;color:var(--muted);margin-top:16px}
+.phone-wrap{justify-self:center;animation:rise 1.1s .35s cubic-bezier(.2,.7,.2,1) both,float 14s 1.5s ease-in-out infinite}
+.phone{width:clamp(280px,27vw,360px);padding:9px;border-radius:46px;background:linear-gradient(160deg,#3a424b,#1b2026 40%,#2a3038);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
+.screen{position:relative;border-radius:38px;overflow:hidden;background:#0e1216;padding:12px 0 10px}
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:2px 26px 14px;font:600 13px/1 Inter,sans-serif;color:var(--ink)}
+.sbar .island{width:84px;height:24px;border-radius:999px;background:#000}
+.sbar .ic{display:flex;gap:5px;align-items:center}
+.sbar .ic i{display:block;background:var(--ink);border-radius:2px}
+.screen img{width:100%;height:auto;display:block}
+.screen picture{display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.phone{width:min(320px,82vw)}.phone-wrap{margin-top:8px}}
+</style>
+<section class="hero" id="top">
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="stars"></div>
+  <svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#141a21" d="M0,210 L110,165 L200,195 L320,110 L410,150 L530,70 L560,82 L640,140 L760,100 L880,165 L1000,60 L1030,74 L1110,135 L1220,95 L1330,150 L1440,115 L1440,320 L0,320Z"/></svg>
+  <svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#11161c" d="M0,255 L150,205 L260,235 L400,170 L520,225 L660,185 L800,240 L940,195 L1080,250 L1200,205 L1320,240 L1440,215 L1440,320 L0,320Z"/></svg>
+  <svg viewBox="0 0 1440 320" preserveAspectRatio="none"><path fill="#0e1216" d="M0,300 L180,272 L340,292 L520,262 L700,290 L880,268 L1060,294 L1240,270 L1440,288 L1440,320 L0,320Z"/></svg>
+</div>
+<div class="wrap">
+  <div>
+    <a class="chip" href="#beta"><span class="live" aria-hidden="true"></span><span class="en"><b>Beta open</b> · looking for hikers &amp; guides</span><span class="el"><b>Η δοκιμή είναι ανοιχτή</b> · ψάχνουμε πεζοπόρους &amp; οδηγούς</span><span class="arr" aria-hidden="true">→</span></a>
+    <h1>
+      <span class="en">The forecast <em>where you'll be</em>, when you'll be there.</span>
+      <span class="el">Η πρόγνωση <em>εκεί που θα είσαι</em>, την ώρα που θα είσαι εκεί.</span>
+    </h1>
+    <p class="lead">
+      <span class="en">Oralo takes your route, works out when you'll reach each point, and checks the weather there for that hour. You get a clear GO, CAUTION or NO-GO, the best time to start and the latest time to turn around.</span>
+      <span class="el">Το Oralo παίρνει τη διαδρομή σου, υπολογίζει πότε θα φτάσεις σε κάθε σημείο και ελέγχει τον καιρό εκεί για εκείνη την ώρα. Παίρνεις ένα ξεκάθαρο GO, CAUTION ή NO-GO, την καλύτερη ώρα εκκίνησης και την τελευταία ώρα για να γυρίσεις.</span>
+    </p>
+    <div class="ctas">
+      <a class="btn main" data-link="hiker" href="#beta"><span class="en">Join the free beta</span><span class="el">Μπες στη δωρεάν δοκιμή</span></a>
+      <a class="btn" href="#guides"><span class="en">I'm a guide</span><span class="el">Είμαι οδηγός βουνού</span></a>
+    </div>
+    <p class="note"><span class="en">Android &amp; iPhone · Any mountain, worldwide · Safety features free, always</span><span class="el">Android &amp; iPhone · Κάθε βουνό, σε όλο τον κόσμο · Οι λειτουργίες ασφαλείας πάντα δωρεάν</span></p>
+  </div>
+  <div class="phone-wrap"><div class="phone"><div class="screen">
+    <div class="sbar" aria-hidden="true"><span>9:41</span><span class="island"></span><span class="ic"><i style="width:3px;height:6px"></i><i style="width:3px;height:8px"></i><i style="width:3px;height:10px"></i><i style="width:22px;height:11px;border-radius:3px"></i></span></div>
+    <picture><source srcset="img/today.webp" type="image/webp"><img src="img/today.jpg" alt="Oralo Today screen: CAUTION, start 04:00, turn around by 14:06, gusts above your limit at 05:40" width="600" height="944" fetchpriority="high"></picture>
+  </div></div></div>
+</div></section>
+
+<style>
+.profile{padding-block:clamp(36px,5vw,64px) clamp(28px,4vw,48px)}
+.profile .fig{position:relative;height:clamp(220px,28vw,320px);margin-top:14px}
+.profile .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.profile .cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:14px;color:var(--muted)}
+.profile .cap b{color:var(--ink);font-weight:600}
+.key{display:flex;gap:16px;flex-wrap:wrap}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.fig .route{filter:drop-shadow(0 0 6px rgba(62,207,142,.35))}
+.fig .lab{opacity:0;transition:opacity .6s}
+.fig .lab text{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.fig .lab.on{opacity:1}
+.fig .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(.6);opacity:.7}to{transform:scale(2.4);opacity:0}}
+.readout{position:absolute;top:0;right:0;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;background:rgba(22,27,33,.85);border:1px solid var(--line);font:600 13px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
+.readout .rt{font:800 15px/1 "Inter Tight",sans-serif}
+.readout .rh{color:var(--muted)}
+.readout .rs{font:800 12px/1 "Inter Tight",sans-serif;padding:5px 9px;border-radius:999px;transition:background .3s,color .3s}
+.readout .rs.s-g{background:rgba(62,207,142,.15);color:var(--go)}
+.readout .rs.s-c{background:rgba(255,190,61,.15);color:var(--cau)}
+@media(max-width:520px){.readout{top:calc(100% + 8px);right:auto;left:4px;padding:6px 10px;gap:8px}.profile .fig{margin-bottom:52px}}
+</style>
+<section class="profile" aria-label="Example route profile"><div class="wrap">
+  <div class="cap">
+    <span><b><span class="en">Prionia → Mytikas, Olympus</span><span class="el">Πριόνια → Μύτικας, Όλυμπος</span></b> · <span class="en">17.6 km · +1,804 m · start 04:00</span><span class="el">17,6 χλμ. · +1.804 μ. · εκκίνηση 04:00</span></span>
+    <span class="key"><span><i style="background:var(--go)"></i>GO</span><span><i style="background:var(--cau)"></i>CAUTION</span><span><i style="background:var(--nogo)"></i>NO-GO</span></span>
+  </div>
+  <div class="fig"><svg id="prof" role="img" aria-label="Elevation profile coloured by the forecast at the time you reach each part"></svg><div class="readout" aria-hidden="true"><span class="rt">04:00</span><span class="rh">1,096 m</span><span class="rs s-g">GO</span></div></div>
+  <p class="note"><span class="en">Example from a real plan: each part of the climb is coloured by the forecast for the hour you'd be there.</span><span class="el">Παράδειγμα από πραγματικό πλάνο: κάθε τμήμα της ανάβασης έχει το χρώμα της πρόγνωσης για την ώρα που θα βρίσκεσαι εκεί.</span></p>
+</div></section>
+
+<style>
+.stats{border-top:1px solid var(--line);padding-block:clamp(28px,4vw,44px)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.stat{position:relative;padding-left:18px}
+.stat::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(var(--accent),transparent)}
+.stat b{display:block;font:800 clamp(36px,4.4vw,52px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat b small{font-size:.5em;color:var(--accent);margin-left:2px}
+.stat span.t{display:block;margin-top:8px;color:var(--muted);font-size:15px;line-height:1.4}
+@media(max-width:760px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}}
+</style>
+<section class="stats" aria-label="Oralo in numbers"><div class="wrap">
+  <div class="stat"><b>6</b><span class="t"><span class="en">safety features, free forever</span><span class="el">λειτουργίες ασφαλείας, δωρεάν για πάντα</span></span></div>
+  <div class="stat"><b>0</b><span class="t"><span class="en">ads, and no data ever sold</span><span class="el">διαφημίσεις, καμία πώληση δεδομένων</span></span></div>
+  <div class="stat"><b><span class="en">Any</span><span class="el">Κάθε</span></b><span class="t"><span class="en">mountain route, anywhere in the world</span><span class="el">ορεινή διαδρομή, οπουδήποτε στον κόσμο</span></span></div>
+  <div class="stat"><b>2</b><span class="t"><span class="en">platforms: Android &amp; iPhone</span><span class="el">πλατφόρμες: Android &amp; iPhone</span></span></div>
+</div></section>
+
+<style>
+.band{padding-block:clamp(48px,7vw,96px);border-top:1px solid var(--line)}
+.band h2{font-size:clamp(30px,4vw,44px);font-weight:800;max-width:18em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,32px);margin-top:36px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px;transition:opacity .7s ease-out,transform .7s ease-out,border-color .3s}
+.step:hover{border-color:#34404b}
+.step h3{font-size:22px;font-weight:800}
+.step .num{display:flex;align-items:center;gap:12px;font:800 14px/1 "Inter Tight",sans-serif;color:var(--accent);letter-spacing:.06em}
+.step .num::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.step p{margin:0;color:var(--muted)}
+.shot{border-radius:16px;overflow:hidden;aspect-ratio:600/608;background:#0b0e11;margin-top:auto}
+.shot picture{display:block;height:100%}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.alert{margin-top:auto;background:#0b0e11;border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px}
+.alert div{display:flex;gap:12px;align-items:flex-start}
+.alert .dot{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,190,61,.16);display:grid;place-items:center;color:var(--cau);font-weight:800}
+.alert b{display:block}
+.alert small{color:var(--muted);font-size:14px}
+.pill{font:800 13px/1 "Inter Tight",sans-serif;padding:7px 12px;border-radius:999px;letter-spacing:.02em}
+@media(max-width:900px){.steps{grid-template-columns:1fr}.shot{aspect-ratio:600/560}}
+</style>
+<section class="band" id="how"><div class="wrap">
+  <h2><span class="en">Plan with the weather of every hour and every height.</span><span class="el">Σχεδίασε με τον καιρό κάθε ώρας και κάθε υψομέτρου.</span></h2>
+  <div class="steps">
+    <article class="step">
+      <span class="num" aria-hidden="true">01</span>
+      <h3><span class="en">Add your route</span><span class="el">Πρόσθεσε τη διαδρομή</span></h3>
+      <p><span class="en">Search a summit or a marked trail, paste a link, or open a GPX. Oralo learns your own pace from past hikes.</span><span class="el">Ψάξε μια κορυφή ή ένα σηματοδοτημένο μονοπάτι, επικόλλησε έναν σύνδεσμο ή άνοιξε ένα αρχείο GPX. Το Oralo μαθαίνει τον ρυθμό σου από τις προηγούμενες πεζοπορίες σου.</span></p>
+      <div class="shot"><picture><source srcset="img/route.webp" type="image/webp"><img src="img/route.jpg" alt="Route screen at 07:00: Stone Bench, 2,174 m, 0°, wind 13 km/h gusting 37, GO" loading="lazy" decoding="async" width="600" height="608"></picture></div>
+    </article>
+    <article class="step">
+      <span class="num" aria-hidden="true">02</span>
+      <h3><span class="en">See every section at your time</span><span class="el">Δες κάθε τμήμα την ώρα που θα είσαι εκεί</span></h3>
+      <p><span class="en">Temperature, wind chill and gusts for each part of the route, at the height and the hour you'll be there, not just for the village below.</span><span class="el">Θερμοκρασία, αίσθηση ψύχους και ριπές ανέμου για κάθε τμήμα της διαδρομής, στο υψόμετρο και την ώρα που θα βρίσκεσαι εκεί, όχι μόνο για το χωριό από κάτω.</span></p>
+      <div class="shot"><picture><source srcset="img/sections.webp" type="image/webp"><img src="img/sections.jpg" alt="Sections screen: elevation profile and route sections marked GO and CAUTION" loading="lazy" decoding="async" width="600" height="1064"></picture></div>
+    </article>
+    <article class="step">
+      <span class="num" aria-hidden="true">03</span>
+      <h3><span class="en">Go, and know when to turn back</span><span class="el">Ξεκίνα, ξέροντας πότε να γυρίσεις</span></h3>
+      <p><span class="en">The best start time, a turnaround time you can trust, and live alerts on the trail if the forecast changes ahead of you.</span><span class="el">Η καλύτερη ώρα εκκίνησης, μια ώρα επιστροφής που μπορείς να εμπιστευτείς, και ειδοποιήσεις στο μονοπάτι αν αλλάξει η πρόγνωση στο κομμάτι που έχεις μπροστά σου.</span></p>
+      <div class="alert" aria-label="Example alerts">
+        <div><span class="dot">!</span><span><b>At 05:40 (1,657 m): gusts 46 km/h, above your 45.</b><small>See conditions by hour</small></span></div>
+        <div><span class="dot" style="color:var(--accent);background:rgba(255,138,76,.16)">↩</span><span><b>Turn around by 14:06</b><small>Back by 12:14 · sunset 17:09</small></span></div>
+        <div style="gap:8px;flex-wrap:wrap"><span class="pill" style="background:rgba(62,207,142,.15);color:var(--go)">GO</span><span class="pill" style="background:rgba(255,190,61,.15);color:var(--cau)">CAUTION</span><span class="pill" style="background:rgba(255,90,95,.15);color:var(--nogo)">NO-GO</span></div>
+      </div>
+    </article>
+  </div>
+</div></section>
+
+<style>
+.free{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.free p{color:var(--muted);font-size:17px;margin:18px 0 0;max-width:30em}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.list li{background:var(--panel);padding:20px 22px;position:relative;transition:opacity .7s ease-out,transform .7s ease-out,background .3s}
+.list li:hover{background:#1a2027}
+.list li::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 2px 2px 0;background:var(--go);transform:scaleY(0);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.list li:hover::after{transform:scaleY(1)}
+.list b{display:block;font-weight:600;margin-bottom:4px}
+.list span.t{color:var(--muted);font-size:15px}
+@media(max-width:820px){.free{grid-template-columns:1fr}}
+@media(max-width:520px){.list{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap free">
+  <div>
+    <h2><span class="en">What keeps you safe is free. Always.</span><span class="el">Ό,τι σε κρατάει ασφαλή είναι δωρεάν. Πάντα.</span></h2>
+    <p><span class="en">The safety features stay free forever. Some extras may be paid later. During the beta, everything is free. No ads, and we never sell data.</span><span class="el">Οι λειτουργίες ασφαλείας μένουν δωρεάν για πάντα. Κάποιες επιπλέον λειτουργίες μπορεί αργότερα να είναι επί πληρωμή. Στη δοκιμαστική περίοδο όλα είναι δωρεάν. Χωρίς διαφημίσεις, και δεν πουλάμε ποτέ δεδομένα.</span></p>
+  </div>
+  <ul class="list" id="freeList"></ul>
+</div></section>
+
+<style>
+.guides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.guides p{color:var(--muted);font-size:17px;margin:18px 0 24px;max-width:32em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,32px)}
+.card h3{font-size:20px;font-weight:800;margin-bottom:12px}
+.card ul{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--muted)}
+.card ul b{color:var(--ink);font-weight:600}
+@media(max-width:820px){.guides{grid-template-columns:1fr}}
+</style>
+<section class="band" id="guides"><div class="wrap guides">
+  <div>
+    <h2><span class="en">Built with mountain guides and teams.</span><span class="el">Φτιάχνεται μαζί με οδηγούς βουνού και ομάδες.</span></h2>
+    <p><span class="en">You make the go / no-go call for a whole group, often days ahead and with clients waiting. We're shaping Oralo around how guides really decide, working first with guides on Olympus, Pindus, Parnassos, Taygetos and in Crete.</span><span class="el">Εσύ παίρνεις την απόφαση για όλη την ομάδα, συχνά μέρες πριν και με πελάτες που περιμένουν. Διαμορφώνουμε το Oralo με βάση το πώς αποφασίζουν πραγματικά οι οδηγοί, δουλεύοντας πρώτα με οδηγούς σε Όλυμπο, Πίνδο, Παρνασσό, Ταΰγετο και Κρήτη.</span></p>
+    <div class="ctas">
+      <a class="btn main" data-link="guide" href="#contact"><span class="en">Take the guide survey · 9 min</span><span class="el">Ερωτηματολόγιο οδηγών · 9 λεπτά</span></a>
+      <a class="btn" href="#contact"><span class="en">Talk to us</span><span class="el">Μίλα μαζί μας</span></a>
+    </div>
+  </div>
+  <div class="card">
+    <h3><span class="en">What we're exploring with guides</span><span class="el">Τι εξετάζουμε μαζί με οδηγούς</span></h3>
+    <ul>
+      <li><span class="en"><b>One plan for the group:</b> share the route, the verdict and the turnaround with co-guides.</span><span class="el"><b>Ένα πλάνο για την ομάδα:</b> μοιράσου τη διαδρομή, την απόφαση και την ώρα επιστροφής με τους άλλους οδηγούς της ομάδας.</span></li>
+      <li><span class="en"><b>Client briefing:</b> a clear one-page plan to send before the trip.</span><span class="el"><b>Ενημέρωση πελατών:</b> ένα σαφές πλάνο μίας σελίδας για να το στείλεις πριν από την εξόρμηση.</span></li>
+      <li><span class="en"><b>Plan the week:</b> compare days to pick the best one, or move a trip early.</span><span class="el"><b>Σχεδίασε την εβδομάδα:</b> σύγκρινε τις μέρες για να διαλέξεις την καλύτερη ή για να μεταθέσεις έγκαιρα μια εξόρμηση.</span></li>
+      <li><span class="en"><b>Check-ins:</b> your plan and an "I'm back" message for the office or the hut.</span><span class="el"><b>Δήλωση επιστροφής:</b> το πλάνο σου και ένα μήνυμα «γύρισα» για το γραφείο ή το καταφύγιο.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+.peaks{border-top:1px solid var(--line);padding-block:22px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.peaks .track{display:flex;width:max-content;animation:marquee 80s linear infinite}
+.peaks:hover .track{animation-play-state:paused}
+.peaks ul{display:flex;list-style:none;margin:0;padding:0}
+.peaks li{display:flex;align-items:baseline;gap:10px;padding-inline:28px;white-space:nowrap;font:800 clamp(20px,2.4vw,28px)/1 "Inter Tight",sans-serif;letter-spacing:-.02em;color:#3a444f;transition:color .3s}
+.peaks li:hover{color:var(--ink)}
+.peaks li small{font:500 14px/1 Inter,sans-serif;color:var(--muted);letter-spacing:0}
+.peaks li::before{content:"▲";font-size:.5em;color:var(--accent);align-self:center}
+@keyframes marquee{to{transform:translateX(-50%)}}
+</style>
+<section class="peaks" aria-label="Mountains"><div class="track"><ul id="peakList"></ul><ul aria-hidden="true" id="peakList2"></ul></div></section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.faq > div:first-child p{color:var(--muted);font-size:17px;margin:18px 0 0;max-width:24em}
+.qa{border-top:1px solid var(--line)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 2px;font-weight:600;font-size:17px;transition:color .2s}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary:hover{color:var(--accent)}
+.qa summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.qa .pm{flex:none;position:relative;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);transition:background .25s,border-color .25s,color .25s}
+.qa .pm::before,.qa .pm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;margin:-1px 0 0 -5.5px;border-radius:2px;background:currentColor}
+.qa .pm::after{transform:rotate(90deg);transition:transform .3s ease-out}
+.qa details[open] .pm{background:var(--accent);border-color:var(--accent);color:#1a0f08}
+.qa details[open] .pm::after{transform:rotate(0)}
+.qa .ans{overflow:hidden}
+.qa .ans p{margin:0;padding:0 44px 22px 2px;color:var(--muted)}
+.qa .ans a{color:var(--accent)}
+@media(max-width:820px){.faq{grid-template-columns:1fr}}
+</style>
+<section class="band" id="faq"><div class="wrap faq">
+  <div>
+    <h2><span class="en">Questions before you go.</span><span class="el">Ερωτήσεις πριν ξεκινήσεις.</span></h2>
+    <p><span class="en">Anything else? Write to us; a person reads every message.</span><span class="el">Κάτι άλλο; Γράψε μας· κάθε μήνυμα το διαβάζει άνθρωπος.</span></p>
+  </div>
+  <div class="qa">
+    <details>
+      <summary><span><span class="en">Is Oralo free?</span><span class="el">Είναι δωρεάν το Oralo;</span></span><span class="pm" aria-hidden="true"></span></summary>
+      <div class="ans"><p><span class="en">During the beta, everything is free. After that, the safety features stay free forever, and some extras may be paid.</span><span class="el">Στη δοκιμαστική περίοδο όλα είναι δωρεάν. Μετά, οι λειτουργίες ασφαλείας μένουν δωρεάν για πάντα, ενώ κάποιες επιπλέον λειτουργίες μπορεί να είναι επί πληρωμή.</span></p></div>
+    </details>
+    <details>
+      <summary><span><span class="en">Where does the weather data come from?</span><span class="el">Από πού έρχονται τα δεδομένα καιρού;</span></span><span class="pm" aria-hidden="true"></span></summary>
+      <div class="ans"><p><span class="en">From weather models provided by <a href="https://open-meteo.com/">Open-Meteo</a>. Oralo asks for the forecast at each point of your route, at its own height and for the hour you'll reach it, instead of using one forecast for the nearest town.</span><span class="el">Από μοντέλα καιρού του <a href="https://open-meteo.com/">Open-Meteo</a>. Το Oralo ζητάει την πρόγνωση για κάθε σημείο της διαδρομής, στο δικό του υψόμετρο και για την ώρα που θα φτάσεις εκεί, αντί για μία πρόγνωση για την κοντινότερη πόλη.</span></p></div>
+    </details>
+    <details>
+      <summary><span><span class="en">Where can I use it?</span><span class="el">Πού μπορώ να το χρησιμοποιήσω;</span></span><span class="pm" aria-hidden="true"></span></summary>
+      <div class="ans"><p><span class="en">On any mountain route in the world: the forecast covers the whole globe, so if you have a route, Oralo can check it. It runs on Android and iPhone.</span><span class="el">Σε κάθε ορεινή διαδρομή, σε όλο τον κόσμο: η πρόγνωση καλύπτει όλο τον πλανήτη, οπότε αν έχεις διαδρομή, το Oralo μπορεί να την ελέγξει. Λειτουργεί σε Android και iPhone.</span></p></div>
+    </details>
+    <details>
+      <summary><span><span class="en">Does Oralo make the decision for me?</span><span class="el">Παίρνει το Oralo την απόφαση για μένα;</span></span><span class="pm" aria-hidden="true"></span></summary>
+      <div class="ans"><p><span class="en">No. Oralo is a planning aid. Forecasts can be wrong and mountains change fast, so always look at the sky, the snow and your group. The final call is yours.</span><span class="el">Όχι. Το Oralo είναι βοήθημα σχεδιασμού. Οι προγνώσεις μπορεί να πέσουν έξω και ο καιρός στο βουνό αλλάζει γρήγορα, οπότε κοίτα πάντα τον ουρανό, το χιόνι και την ομάδα σου. Η τελική απόφαση είναι δική σου.</span></p></div>
+    </details>
+    <details>
+      <summary><span><span class="en">What happens with my data?</span><span class="el">Τι γίνεται με τα δεδομένα μου;</span></span><span class="pm" aria-hidden="true"></span></summary>
+      <div class="ans"><p><span class="en">We collect as little as we can, we never sell data, and there are no ads. The details are in our <a href="privacy.html">privacy page</a>.</span><span class="el">Συλλέγουμε όσο λιγότερα γίνεται, δεν πουλάμε ποτέ δεδομένα και δεν έχουμε διαφημίσεις. Λεπτομέρειες στη <a href="privacy.html">σελίδα απορρήτου</a>.</span></p></div>
+    </details>
+  </div>
+</div></section>
+
+<style>
+.beta{background:var(--accent);color:#1a0f08;border-top:0;position:relative;overflow:hidden;isolation:isolate}
+.beta .topo{position:absolute;right:-180px;top:50%;width:760px;height:760px;margin-top:-380px;z-index:-1;opacity:.16;pointer-events:none}
+@media(max-width:720px){.beta .topo{opacity:.07}}
+.beta .btn:hover{background:#2a1a10}
+.beta .wrap{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between}
+.beta h2{max-width:16em}
+.beta p{margin:12px 0 0;font-size:17px;max-width:34em;opacity:.85}
+.beta .btn{background:#1a0f08;color:#fff;border-color:#1a0f08}
+</style>
+<section class="band beta" id="beta"><svg class="topo" viewBox="-380 -380 760 760" aria-hidden="true"></svg><div class="wrap">
+  <div>
+    <h2><span class="en">Test Oralo before anyone else.</span><span class="el">Δοκίμασε το Oralo πριν από όλους.</span></h2>
+    <p><span class="en">Answer a 5-minute survey about how you plan around the weather, and leave your email if you want an invite. Free, on Android and iPhone.</span><span class="el">Απάντησε σε ένα ερωτηματολόγιο 5 λεπτών για το πώς σχεδιάζεις τις εξορμήσεις σου με βάση τον καιρό και άφησε το email σου αν θέλεις πρόσκληση. Δωρεάν, σε Android και iPhone.</span></p>
+  </div>
+  <a class="btn" data-link="hiker" href="#contact"><span class="en">Take the survey</span><span class="el">Συμπλήρωσε το ερωτηματολόγιο</span></a>
+</div></section>
+
+<style>
+.foot{padding-block:48px 40px;border-top:1px solid var(--line);font-size:15px}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+.foot h3{font-size:16px;font-weight:600;font-family:Inter,sans-serif;letter-spacing:0;margin-bottom:8px}
+.foot p{margin:0;color:var(--muted)}
+.foot a{color:var(--ink)}
+.copy{all:unset;cursor:pointer;color:var(--accent);font-weight:600;margin-left:8px;font-size:14px}
+.small{grid-column:1/-1;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:760px){.foot .wrap{grid-template-columns:1fr}}
+</style>
+<footer class="foot" id="contact"><div class="wrap">
+  <div>
+    <h3>Oralo · ओरालो</h3>
+    <p><span class="en">“Oralo” is Nepali for downhill. Getting to the top is only half the climb; Oralo is about getting back down safely.</span><span class="el">Το «Oralo» σημαίνει «κατηφόρα» στα νεπαλέζικα. Η κορυφή είναι μόνο η μισή διαδρομή· το Oralo υπάρχει για να επιστρέψεις με ασφάλεια.</span></p>
+  </div>
+  <div>
+    <h3><span class="en">Contact</span><span class="el">Επικοινωνία</span></h3>
+    <p><a id="mail" href="mailto:oralo.mountains@gmail.com">oralo.mountains@gmail.com</a><button class="copy" type="button" id="copyMail"><span class="en">Copy</span><span class="el">Αντιγραφή</span></button></p>
+  </div>
+  <div>
+    <h3><span class="en">More</span><span class="el">Περισσότερα</span></h3>
+    <p><a href="privacy.html"><span class="en">Privacy</span><span class="el">Απόρρητο</span></a></p>
+  </div>
+  <p class="small"><span class="en">Made in Enschede · for mountains everywhere</span><span class="el">Φτιαγμένο στο Enschede · για βουνά παντού</span><br>© 2026 Oralo · <span class="en">Weather data by</span><span class="el">Δεδομένα καιρού:</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <span class="en">Maps</span><span class="el">Χάρτες</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+</div></footer>
+
+<style>
+.totop{all:unset;position:fixed;right:max(2vw,16px);bottom:max(2vw,16px);z-index:6;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(22,27,33,.9);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s ease-out,border-color .3s}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop:hover{border-color:var(--accent)}
+.totop:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.totop span{font-size:18px;line-height:1}
+</style>
+<button class="totop" type="button" aria-label="Back to top"><span aria-hidden="true">↑</span></button>
+
+<script>
+{
+  // ---- Edit these links ----
+  // Guide survey: paste the link between the quotes. While it is empty, the guide button goes to the contact details.
+  const GUIDE_URL = '';
+  const LINKS = {
+    hiker: { en: 'https://forms.gle/Nz5Gb1TasAG1mycY6', el: 'https://forms.gle/MTbUKtakSmGZuTHk6' },
+    guide: { en: GUIDE_URL, el: GUIDE_URL }
+  };
+
+  const FREE = [
+    ['Weather where you’ll be', 'Ο καιρός εκεί που θα είσαι', 'The forecast at every point, for the time you’ll be there.', 'Πρόγνωση σε κάθε σημείο, για την ώρα που θα είσαι εκεί.'],
+    ['GO / CAUTION / NO-GO', 'GO / CAUTION / NO-GO', 'One clear verdict, checked against your own limits.', 'Μία ξεκάθαρη απόφαση, με βάση τα δικά σου όρια.'],
+    ['Best start time', 'Καλύτερη ώρα εκκίνησης', 'Compare start hours by the worst point on the route.', 'Σύγκρινε ώρες εκκίνησης με βάση το χειρότερο σημείο της διαδρομής.'],
+    ['Turnaround plan', 'Ώρα επιστροφής', 'The latest safe time to turn back, before dark.', 'Η τελευταία ασφαλής ώρα για να γυρίσεις, πριν σκοτεινιάσει.'],
+    ['Live alerts', 'Ειδοποιήσεις', 'Oralo follows your pace and warns you on the trail.', 'Το Oralo παρακολουθεί τον ρυθμό σου και σε ειδοποιεί πάνω στο μονοπάτι.'],
+    ['Check-in contact', 'Επαφή ασφαλείας', 'Your plan and an “I’m back” message for someone at home.', 'Το πλάνο σου και ένα μήνυμα «γύρισα» για κάποιον στο σπίτι.']
+  ];
+
+  const root = document.documentElement;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Mountain ticker: [name, metres]. Names stay in Latin script in both languages; only the units change.
+  const PEAKS = [
+    ['Olympus', 2918], ['Matterhorn', 4478], ['Smolikas', 2637], ['Triglav', 2864], ['Parnassos', 2457],
+    ['Aneto', 3404], ['Musala', 2925], ['Psiloritis', 2456], ['Zugspitze', 2962], ['Kilimanjaro', 5895],
+    ['Taygetos', 2407], ['Aconcagua', 6961], ['Ben Nevis', 1345], ['Lefka Ori', 2453]
+  ];
+  const peakHTML = PEAKS.map(p => `<li>${esc(p[0])}<small><span class="en">${p[1].toLocaleString('en-US')} m</span><span class="el">${p[1].toLocaleString('el-GR')} μ.</span></small></li>`).join('');
+  document.getElementById('peakList').innerHTML = peakHTML;
+  document.getElementById('peakList2').innerHTML = peakHTML;
+
+  // Mobile menu
+  const navEl = document.querySelector('.nav'), menuBtn = document.querySelector('.menu-btn');
+  const closeMenu = () => { navEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+  menuBtn.addEventListener('click', () => {
+    const open = navEl.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', closeMenu));
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+  // Active section in the nav
+  const navLinks = [...document.querySelectorAll('#navLinks a')];
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  ['top', 'how', 'guides', 'faq', 'beta'].forEach(id => { const n = document.getElementById(id); if (n) spy.observe(n); });
+
+  // Back to top button and nav shadow
+  const toTop = document.querySelector('.totop');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }));
+  let scrollQueued = false;
+  const onScroll = () => {
+    scrollQueued = false;
+    toTop.classList.toggle('show', scrollY > innerHeight * .8);
+    navEl.classList.toggle('scrolled', scrollY > 8);
+  };
+  addEventListener('scroll', () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  // Static stars (fixed pattern, no animation)
+  {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let sh = '';
+    for (let i = 0; i < 45; i++) {
+      const sz = rnd() < .15 ? 3 : 2;
+      sh += `<i class="star" style="left:${(rnd() * 100).toFixed(2)}%;top:${(rnd() * 60).toFixed(2)}%;width:${sz}px;height:${sz}px;opacity:${(.15 + rnd() * .45).toFixed(2)}"></i>`;
+    }
+    document.querySelector('.sky .stars').innerHTML = sh;
+  }
+
+  document.getElementById('freeList').innerHTML = FREE.map(f =>
+    `<li><b><span class="en">${esc(f[0])}</span><span class="el">${esc(f[1])}</span></b><span class="t"><span class="en">${esc(f[2])}</span><span class="el">${esc(f[3])}</span></span></li>`).join('');
+
+  function setLinks(lang) {
+    document.querySelectorAll('[data-link]').forEach(a => {
+      const url = (LINKS[a.dataset.link] || {})[lang];
+      if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+      else { a.href = '#contact'; a.removeAttribute('target'); }
+    });
+  }
+  function setLang(lang) {
+    root.dataset.lang = lang; root.lang = lang;
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === lang)));
+    setLinks(lang);
+    try { localStorage.setItem('oralo-lang', lang); } catch (e) {}
+    draw();
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+
+  document.getElementById('copyMail').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    navigator.clipboard.writeText('oralo.mountains@gmail.com').then(() => {
+      btn.innerHTML = '<span class="en">Copied</span><span class="el">Αντιγράφηκε</span>';
+    }).catch(() => {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('mail'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+  });
+
+  // Elevation profile: Prionia -> Mytikas -> Prionia, as in the app (04:00 start, top 08:46, back 12:14).
+  // [km, metres, clock, state]  state: g = GO, c = CAUTION
+  const P = [
+    [0,1096,'04:00','g'],[1.9,1366,'04:50','g'],[3.0,1560,'','c'],[3.7,1657,'05:40','c'],[5.2,2009,'','c'],
+    [6.0,2174,'07:00','g'],[6.9,2440,'','g'],[7.8,2700,'','g'],[8.6,2884,'08:46','c'],[9.0,2870,'','g'],
+    [10.1,2600,'','g'],[11.2,2300,'','g'],[12.3,2060,'','c'],[13.6,1720,'','c'],[14.6,1500,'','g'],
+    [15.8,1300,'','g'],[17.6,1096,'12:14','g']
+  ];
+  const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (motion) root.classList.add('motion');
+
+  // Clock anchors along the route: [km, minutes after midnight]
+  const ANCH = [[0, 240], [1.9, 290], [3.7, 340], [6.0, 420], [8.6, 526], [17.6, 734]];
+  const ANCH_INV = ANCH.map(a => [a[1], a[0]]);
+  const ELEV = P.map(p => [p[0], p[1]]);
+  const lerp = (arr, v) => {
+    if (v <= arr[0][0]) return arr[0][1];
+    for (let i = 1; i < arr.length; i++) if (v <= arr[i][0]) {
+      const a = arr[i - 1], b = arr[i]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]);
+    }
+    return arr[arr.length - 1][1];
+  };
+  const stateAt = k => { for (let i = 1; i < P.length; i++) if (k <= P[i][0]) return P[i][3]; return 'g'; };
+  const kmAtFrac = f => lerp(ANCH_INV, 240 + f * 494); // walk at the planned pace: slow uphill, faster down
+  const clock = mins => { const t = Math.round(mins); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+
+  let revK = motion ? 0 : 17.6, hk = motion ? 0 : 8.6, hop = 1, gx = null, gy = null, GW = 0;
+  const readout = document.querySelector('.readout');
+
+  const svg = document.getElementById('prof');
+  function draw() {
+    const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+    const el = root.dataset.lang === 'el';
+    const m = { l: W < 520 ? 12 : 44, r: W < 520 ? 12 : 16, t: 34, b: 30 };
+    const x = k => m.l + k / 17.6 * (W - m.l - m.r);
+    const y = h => m.t + (1 - (h - 900) / (3000 - 900)) * (H - m.t - m.b);
+    gx = x; gy = y; GW = W;
+    const col = s => s === 'g' ? 'var(--go)' : s === 'c' ? 'var(--cau)' : 'var(--nogo)';
+    let area = `M${x(0)},${y(900)} ` + P.map(p => `L${x(p[0])},${y(p[1])}`).join(' ') + ` L${x(17.6)},${y(900)} Z`;
+    let segs = '';
+    for (let i = 1; i < P.length; i++) {
+      const a = P[i - 1], b = P[i];
+      segs += `<line x1="${x(a[0])}" y1="${y(a[1])}" x2="${x(b[0])}" y2="${y(b[1])}" stroke="${col(b[3])}" stroke-width="5" stroke-linecap="round"/>`;
+    }
+    const grid = [1000, 2000, 2918].map(h => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(h)}" y2="${y(h)}" stroke="var(--line)" stroke-dasharray="${h === 2918 ? '0' : '3 5'}"/>` +
+      (W < 520 ? '' : `<text x="${m.l - 8}" y="${y(h) + 4}" text-anchor="end" fill="var(--muted)" font-size="12">${h.toLocaleString(el ? 'el-GR' : 'en-US')}</text>`)).join('');
+    const labels = P.filter(p => p[2] && (W >= 520 || ['04:00', '08:46', '12:14'].includes(p[2]))).map(p => {
+      const top = p[2] === '08:46';
+      const anchor = p[0] === 0 ? 'start' : p[0] === 17.6 ? 'end' : 'middle';
+      const name = top ? (el ? 'Μύτικας 2.918 μ.' : 'Mytikas 2,918 m') : '';
+      return `<g class="lab" data-k="${p[0]}"><circle cx="${x(p[0])}" cy="${y(p[1])}" r="${top ? 6 : 4}" fill="${top ? 'var(--ink)' : 'var(--bg)'}" stroke="var(--ink)" stroke-width="2"/>` +
+        `<text x="${x(p[0])}" y="${y(p[1]) - 14}" text-anchor="${anchor}" fill="var(--ink)" font-size="13" font-weight="600">${p[2]}${name ? ' · ' + name : ''}</text></g>`;
+    }).join('');
+    svg.innerHTML = `<defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".10"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>` +
+      `<clipPath id="rev"><rect id="revRect" x="0" y="0" width="0" height="${H}"/></clipPath></defs>` +
+      grid + `<g clip-path="url(#rev)"><path d="${area}" fill="url(#fade)"/><g class="route">${segs}</g></g>` +
+      `<g id="hiker"><line id="hv" stroke="var(--ink)" stroke-opacity=".3" stroke-dasharray="2 4"/><circle class="pulse" r="9" fill="var(--accent)"/><circle id="hd" r="6" fill="var(--accent)" stroke="var(--bg)" stroke-width="2.5"/></g>` +
+      labels +
+      `<text x="${m.l}" y="${H - 8}" fill="var(--muted)" font-size="12">${el ? '0 χλμ.' : '0 km'}</text><text x="${W - m.r}" y="${H - 8}" text-anchor="end" fill="var(--muted)" font-size="12">${el ? '17,6 χλμ.' : '17.6 km'}</text>`;
+    paint();
+  }
+
+  function paint() {
+    if (!gx) return;
+    const rect = svg.querySelector('#revRect'); if (!rect) return;
+    rect.setAttribute('width', revK >= 17.6 ? GW : Math.max(0, gx(revK) + 3));
+    svg.querySelectorAll('.lab').forEach(g => g.classList.toggle('on', +g.dataset.k <= revK + .05));
+    const cx = gx(hk), cy = gy(lerp(ELEV, hk));
+    const hiker = svg.querySelector('#hiker');
+    hiker.setAttribute('opacity', hop);
+    hiker.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', cx); c.setAttribute('cy', cy); });
+    const hv = svg.querySelector('#hv');
+    hv.setAttribute('x1', cx); hv.setAttribute('x2', cx); hv.setAttribute('y1', cy + 9); hv.setAttribute('y2', gy(900));
+    const el = root.dataset.lang === 'el', s = stateAt(hk);
+    readout.querySelector('.rt').textContent = clock(lerp(ANCH, hk));
+    readout.querySelector('.rh').textContent = Math.round(lerp(ELEV, hk)).toLocaleString(el ? 'el-GR' : 'en-US') + (el ? ' μ.' : ' m');
+    const rs = readout.querySelector('.rs');
+    rs.textContent = s === 'g' ? 'GO' : 'CAUTION'; rs.className = 'rs s-' + s;
+  }
+
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+
+  if (motion) {
+    // Phase 1: the route draws itself with the hiker. Phase 2: the hiker keeps walking the plan on a loop.
+    const REVEAL = 5500, PAUSE = 1400, LOOP = 15000;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    let visible = false, raf = 0, last = 0, elapsed = 0;
+    const tick = ts => {
+      if (!visible) { raf = 0; return; }
+      elapsed += last ? Math.min(ts - last, 50) : 0; last = ts;
+      if (elapsed < REVEAL) {
+        hk = revK = kmAtFrac(ease(elapsed / REVEAL)); hop = 1;
+      } else {
+        revK = 17.6;
+        const c = (elapsed - REVEAL) % (PAUSE + LOOP);
+        if (c < PAUSE) { const h = c / PAUSE; hk = h < .5 ? 17.6 : 0; hop = Math.abs(1 - 2 * h); }
+        else { hk = kmAtFrac((c - PAUSE) / LOOP); hop = 1; }
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(es => {
+      visible = es[0].isIntersecting;
+      if (visible && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+    }, { threshold: .35 }).observe(svg.parentElement);
+  }
+
+  // ---- Page motion ----
+  if (motion) {
+    // Scroll reveals
+    const groups = [
+      ['.stats .stat', .08],
+      ['.qa details', .06],
+      ['.profile .cap, .profile .note', 0],
+      ['.band h2, .band h2 + p, .guides .ctas, .free > div > p', 0],
+      ['.steps .step', .12],
+      ['#freeList li', .07],
+      ['.guides .card', 0],
+      ['.beta .btn', .1]
+    ];
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const t = e.target; t.classList.add('in'); io.unobserve(t);
+      // hand the element back to its own hover transitions once it has arrived
+      setTimeout(() => t.classList.remove('reveal'), (parseFloat(t.style.getPropertyValue('--d')) || 0) * 1000 + 1000);
+    }), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+    groups.forEach(([sel, step]) => document.querySelectorAll(sel).forEach((n, i) => {
+      if (n.classList.contains('reveal')) return;
+      n.classList.add('reveal'); if (step) n.style.setProperty('--d', (i * step).toFixed(2) + 's'); io.observe(n);
+    }));
+
+    // FAQ: animate open and close
+    document.querySelectorAll('.qa details').forEach(d => {
+      const sum = d.querySelector('summary'), ans = d.querySelector('.ans');
+      let anim = null;
+      sum.addEventListener('click', e => {
+        e.preventDefault();
+        if (anim) anim.cancel();
+        if (!d.open) {
+          d.open = true;
+          anim = ans.animate([{ height: '0px', opacity: 0 }, { height: ans.scrollHeight + 'px', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.7,.2,1)' });
+          anim.onfinish = () => { anim = null; };
+        } else {
+          anim = ans.animate([{ height: ans.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' });
+          anim.onfinish = () => { d.open = false; anim = null; };
+        }
+      });
+    });
+
+  }
+
+  // Contour lines on the beta band (static)
+  {
+    const topo = document.querySelector('.beta .topo');
+    let d = '';
+    for (let r = 26, n = 0; r < 380; r += 26, n++) {
+      let pts = [];
+      for (let a = 0; a <= 64; a++) {
+        const t = a / 64 * Math.PI * 2;
+        const rr = r * (1 + .13 * Math.sin(3 * t + n * .35) + .06 * Math.sin(5 * t - n * .5));
+        pts.push((rr * Math.cos(t)).toFixed(1) + ',' + (rr * Math.sin(t) * .82).toFixed(1));
+      }
+      d += `<path d="M${pts.join(' L')}Z"/>`;
+    }
+    topo.innerHTML = `<g fill="none" stroke="#1a0f08" stroke-width="1.4">${d}</g>`;
+  }
+
+  let start = 'en';
+  try { start = localStorage.getItem('oralo-lang') || ((navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en'); } catch (e) {}
+  setLang(start);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oralo · Privacy</title>
+<meta name="theme-color" content="#0e1216">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-greek.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-tight-greek.woff2) format("woff2");unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
+:root{color-scheme:dark;--bg:#0e1216;--panel:#161b21;--line:#252c34;--ink:#f2f4f5;--muted:#a3acb4;--accent:#ff8a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:32px max(5vw,16px) 64px}
+html[data-lang=en] .el,html[data-lang=el] .en{display:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px}
+header a{font:800 22px/1 "Inter Tight",sans-serif;text-decoration:none;color:var(--ink)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:6px 12px;font-size:14px;font-weight:600;color:var(--muted)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+h1{font:800 clamp(32px,5vw,44px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:600 19px/1.3 Inter,sans-serif;margin:32px 0 8px}
+p,li{color:var(--muted)}
+b{color:var(--ink);font-weight:600}
+a{color:var(--accent)}
+ul{padding-left:20px}
+.date{font-size:14px}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <a href="index.html">Oralo</a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="el" aria-pressed="false">ΕΛ</button></div>
+</header>
+
+<div class="en">
+  <h1>Privacy</h1>
+  <p class="date">Last updated: 6 December 2026 · Beta version</p>
+  <p>Oralo is a weather-planning app for mountain routes, currently in a free test phase. We collect as little as we can, we never sell data, and there are no ads.</p>
+
+  <h2>What we store</h2>
+  <ul>
+    <li><b>Your account:</b> your email address, so you can sign in and keep your trips on more than one device.</li>
+    <li><b>Your trips and settings:</b> the routes you plan, your limits (for example maximum wind), your pace and the past hikes you add. These are synced to your account.</li>
+    <li><b>Check-in contact:</b> if you add one, the name and phone number you choose. They stay in your app and account; we never contact them.</li>
+  </ul>
+
+  <h2>What stays on your phone</h2>
+  <p><b>Your live location is never uploaded.</b> In live mode Oralo uses GPS on your phone to follow your pace and warn you; your position is not sent to us.</p>
+
+  <h2>Services Oralo uses</h2>
+  <ul>
+    <li><b>Open-Meteo</b> for forecasts: the app sends the coordinates and heights of points on your route, not your identity.</li>
+    <li><b>OpenFreeMap / OpenStreetMap</b> for maps, <b>Waymarked Trails</b> for trail search and <b>BRouter</b> for planning a route between two points: they receive map areas or route points.</li>
+    <li><b>Supabase</b> stores accounts and synced trips.</li>
+    <li><b>Google Forms</b> for our surveys: answers are anonymous unless you choose to leave your email or phone for the beta or a call.</li>
+  </ul>
+
+  <h2>This website</h2>
+  <p>This website uses no cookies and no tracking; it only remembers your language choice in your browser.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask to see, correct or delete your data, or delete your account, at any time. Write to <a href="mailto:oralo.mountains@gmail.com">oralo.mountains@gmail.com</a> and we'll reply within 30 days. You can also complain to your national data protection authority.</p>
+
+  <h2>Who we are</h2>
+  <p>Oralo is an independent project in the Netherlands. Contact: oralo.mountains@gmail.com</p>
+</div>
+
+<div class="el">
+  <h1>Απόρρητο</h1>
+  <p class="date">Τελευταία ενημέρωση: 6 Δεκεμβρίου 2026 · Δοκιμαστική έκδοση</p>
+  <p>Το Oralo είναι εφαρμογή που σε βοηθά να σχεδιάζεις ορειβατικές διαδρομές με βάση τον καιρό και βρίσκεται σε δωρεάν δοκιμαστική φάση. Συλλέγουμε όσο λιγότερα στοιχεία γίνεται, δεν πουλάμε ποτέ δεδομένα και δεν έχουμε διαφημίσεις.</p>
+
+  <h2>Τι αποθηκεύουμε</h2>
+  <ul>
+    <li><b>Τον λογαριασμό σου:</b> το email σου, για να συνδέεσαι και να έχεις τις εξορμήσεις σου σε περισσότερες συσκευές.</li>
+    <li><b>Τις εξορμήσεις και τις ρυθμίσεις σου:</b> τις διαδρομές που σχεδιάζεις, τα όριά σου (π.χ. μέγιστη ταχύτητα ανέμου), τον ρυθμό σου και τις προηγούμενες πεζοπορίες που προσθέτεις. Συγχρονίζονται με τον λογαριασμό σου.</li>
+    <li><b>Επαφή ασφαλείας:</b> αν προσθέσεις μία, το όνομα και το τηλέφωνο που επιλέγεις. Μένουν στην εφαρμογή και στον λογαριασμό σου· δεν επικοινωνούμε ποτέ μαζί τους.</li>
+  </ul>
+
+  <h2>Τι μένει στο κινητό σου</h2>
+  <p><b>Η ζωντανή τοποθεσία σου δεν ανεβαίνει ποτέ.</b> Στη ζωντανή λειτουργία το Oralo χρησιμοποιεί το GPS του κινητού για να παρακολουθεί τον ρυθμό σου και να σε ειδοποιεί· η θέση σου δεν αποστέλλεται σε εμάς.</p>
+
+  <h2>Υπηρεσίες που χρησιμοποιεί το Oralo</h2>
+  <ul>
+    <li><b>Open-Meteo</b> για τις προγνώσεις: η εφαρμογή στέλνει συντεταγμένες και υψόμετρα σημείων της διαδρομής, όχι την ταυτότητά σου.</li>
+    <li><b>OpenFreeMap / OpenStreetMap</b> για χάρτες, <b>Waymarked Trails</b> για αναζήτηση μονοπατιών και <b>BRouter</b> για σχεδιασμό διαδρομής ανάμεσα σε δύο σημεία: λαμβάνουν περιοχές χάρτη ή σημεία διαδρομής.</li>
+    <li><b>Supabase</b> για την αποθήκευση των λογαριασμών και των συγχρονισμένων εξορμήσεων.</li>
+    <li><b>Google Forms</b> για τα ερωτηματολόγια: οι απαντήσεις είναι ανώνυμες, εκτός αν αφήσεις email ή τηλέφωνο για τη δοκιμή ή για μια συζήτηση.</li>
+  </ul>
+
+  <h2>Αυτός ο ιστότοπος</h2>
+  <p>Αυτός ο ιστότοπος δεν χρησιμοποιεί cookies ούτε εργαλεία παρακολούθησης· θυμάται μόνο την επιλογή γλώσσας σου στον browser.</p>
+
+  <h2>Τα δικαιώματά σου</h2>
+  <p>Μπορείς οποιαδήποτε στιγμή να ζητήσεις να δεις, να διορθώσεις ή να διαγράψεις τα δεδομένα σου ή τον λογαριασμό σου. Γράψε στο <a href="mailto:oralo.mountains@gmail.com">oralo.mountains@gmail.com</a> και θα απαντήσουμε μέσα σε 30 μέρες. Μπορείς επίσης να απευθυνθείς στην αρχή προστασίας δεδομένων της χώρας σου.</p>
+
+  <h2>Ποιοι είμαστε</h2>
+  <p>Το Oralo είναι ανεξάρτητο εγχείρημα με έδρα την Ολλανδία. Επικοινωνία: oralo.mountains@gmail.com</p>
+</div>
+</div>
+<script>
+{
+  const root = document.documentElement;
+  function setLang(l){ root.dataset.lang = l; root.lang = l; document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l))); try { localStorage.setItem('oralo-lang', l); } catch (e) {} }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+  let l = 'en'; try { l = localStorage.getItem('oralo-lang') || ((navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en'); } catch (e) {}
+  setLang(l);
+}
+</script>
+</body>
+</html>
