@@ -22,6 +22,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/footer.css">
 <style>
 /* Fonts are self-hosted (no requests to Google). Inter & Inter Tight, SIL OFL 1.1, see fonts/OFL.txt */
 @font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
@@ -335,6 +336,7 @@ html[data-lang=en] .el,html[data-lang=el] .en{display:none}
 <style>
 .faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
 .faq > div:first-child p{color:var(--muted);font-size:17px;margin:18px 0 0;max-width:24em}
+.faq > div:first-child p a{color:var(--accent)}
 .qa{border-top:1px solid var(--line)}
 .qa details{border-bottom:1px solid var(--line)}
 .qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 2px;font-weight:600;font-size:17px;transition:color .2s}
@@ -354,7 +356,7 @@ html[data-lang=en] .el,html[data-lang=el] .en{display:none}
 <section class="band" id="faq"><div class="wrap faq">
   <div>
     <h2><span class="en">Questions before you go.</span><span class="el">Ερωτήσεις πριν ξεκινήσεις.</span></h2>
-    <p><span class="en">Anything else? Write to us; a person reads every message.</span><span class="el">Κάτι άλλο; Γράψε μας· κάθε μήνυμα το διαβάζει άνθρωπος.</span></p>
+    <p><span class="en">More answers in <a href="help.html">Help &amp; FAQ</a>. Anything else? Write to us; a person reads every message.</span><span class="el">Περισσότερες απαντήσεις στη σελίδα <a href="help.html">Βοήθεια &amp; ερωτήσεις</a>. Κάτι άλλο; Γράψε μας· κάθε μήνυμα το διαβάζει άνθρωπος.</span></p>
   </div>
   <div class="qa">
     <details>
@@ -398,31 +400,35 @@ html[data-lang=en] .el,html[data-lang=el] .en{display:none}
   <a class="btn" data-link="hiker" href="#contact"><span class="en">Take the survey</span><span class="el">Συμπλήρωσε το ερωτηματολόγιο</span></a>
 </div></section>
 
-<style>
-.foot{padding-block:48px 40px;border-top:1px solid var(--line);font-size:15px}
-.foot .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
-.foot h3{font-size:16px;font-weight:600;font-family:Inter,sans-serif;letter-spacing:0;margin-bottom:8px}
-.foot p{margin:0;color:var(--muted)}
-.foot a{color:var(--ink)}
-.copy{all:unset;cursor:pointer;color:var(--accent);font-weight:600;margin-left:8px;font-size:14px}
-.small{grid-column:1/-1;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px}
-@media(max-width:760px){.foot .wrap{grid-template-columns:1fr}}
-</style>
-<footer class="foot" id="contact"><div class="wrap">
-  <div>
-    <h3>Oralo · ओरालो</h3>
+<!-- footer:start (shared footer: keep identical on every page) -->
+<footer class="foot" id="contact"><div class="fwrap">
+  <div class="fabout">
+    <a class="fbrand" href="#top"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#161b21"/><path d="M5 9 L12 9 L19 19 L27 23" stroke="#ff8a4c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Oralo</a>
     <p><span class="en">“Oralo” is Nepali for downhill. Getting to the top is only half the climb; Oralo is about getting back down safely.</span><span class="el">Το «Oralo» σημαίνει «κατηφόρα» στα νεπαλέζικα. Η κορυφή είναι μόνο η μισή διαδρομή· το Oralo υπάρχει για να επιστρέψεις με ασφάλεια.</span></p>
   </div>
-  <div>
-    <h3><span class="en">Contact</span><span class="el">Επικοινωνία</span></h3>
-    <p><a id="mail" href="mailto:oralo.mountains@gmail.com">oralo.mountains@gmail.com</a><button class="copy" type="button" id="copyMail"><span class="en">Copy</span><span class="el">Αντιγραφή</span></button></p>
+  <div class="fcontact">
+    <p class="fh"><span class="en">Contact</span><span class="el">Επικοινωνία</span></p>
+    <p><a class="mail" href="mailto:support@oralo.eu">support@oralo.eu</a><button class="copy" type="button" data-copy="support@oralo.eu"><span class="en">Copy</span><span class="el">Αντιγραφή</span></button></p>
   </div>
-  <div>
-    <h3><span class="en">More</span><span class="el">Περισσότερα</span></h3>
-    <p><a href="privacy.html"><span class="en">Privacy</span><span class="el">Απόρρητο</span></a></p>
-  </div>
-  <p class="small"><span class="en">Made in Enschede · for mountains everywhere</span><span class="el">Φτιαγμένο στο Enschede · για βουνά παντού</span><br>© 2026 Oralo · <span class="en">Weather data by</span><span class="el">Δεδομένα καιρού:</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <span class="en">Maps</span><span class="el">Χάρτες</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+  <nav aria-label="Oralo">
+    <p class="fh">Oralo</p>
+    <ul>
+      <li><a href="#top" aria-current="page"><span class="en">Home</span><span class="el">Αρχική</span></a></li>
+      <li><a href="help.html"><span class="en">Help &amp; FAQ</span><span class="el">Βοήθεια &amp; ερωτήσεις</span></a></li>
+      <li><a href="#beta"><span class="en">Join the beta</span><span class="el">Μπες στη δοκιμή</span></a></li>
+    </ul>
+  </nav>
+  <nav aria-label="Legal">
+    <p class="fh"><span class="en">Legal</span><span class="el">Νομικά</span></p>
+    <ul>
+      <li><a href="privacy.html"><span class="en">Privacy</span><span class="el">Απόρρητο</span></a></li>
+      <li><a href="terms.html"><span class="en">Terms of Use</span><span class="el">Όροι χρήσης</span></a></li>
+      <li><a href="legal.html"><span class="en">Legal notice</span><span class="el">Νομικές πληροφορίες</span></a></li>
+    </ul>
+  </nav>
+  <p class="small"><span class="en">Made in Enschede · for mountains everywhere</span><span class="el">Φτιαγμένο στο Enschede · για βουνά παντού</span><br>© 2026 Oralo · <span class="en">Weather data by</span><span class="el">Δεδομένα καιρού:</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <span class="en">Maps</span><span class="el">Χάρτες</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <span class="en">contributors</span><span class="el">contributors</span></p>
 </div></footer>
+<!-- footer:end -->
 
 <style>
 .totop{all:unset;position:fixed;right:max(2vw,16px);bottom:max(2vw,16px);z-index:6;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(22,27,33,.9);border:1px solid var(--line);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s ease-out,border-color .3s}
@@ -525,15 +531,12 @@ html[data-lang=en] .el,html[data-lang=el] .en{display:none}
   }
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
 
-  document.getElementById('copyMail').addEventListener('click', e => {
-    const btn = e.currentTarget;
-    navigator.clipboard.writeText('oralo.mountains@gmail.com').then(() => {
+  document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(btn.dataset.copy).then(() => {
       btn.innerHTML = '<span class="en">Copied</span><span class="el">Αντιγράφηκε</span>';
-    }).catch(() => {
-      const r = document.createRange(); r.selectNodeContents(document.getElementById('mail'));
-      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-    });
-  });
+    }).catch(() => {});
+  }));
 
   // Elevation profile: Prionia -> Mytikas -> Prionia, as in the app (04:00 start, top 08:46, back 12:14).
   // [km, metres, clock, state]  state: g = GO, c = CAUTION
